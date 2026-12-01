@@ -2,11 +2,68 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --surface-canvas: #f8fafc;
+  --surface-panel: #ffffff;
+  --surface-subtle: #f1f5f9;
+  --border-subtle: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+}
+
 @layer base {
   body {
-    background-color: #f8fafc;
-    color: #1e293b;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+@layer components {
+  .panel-surface {
+    @apply bg-white border border-slate-200/90 rounded-2xl shadow-panel;
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35 focus-visible:ring-offset-1;
+  }
+}
+
+@keyframes uiFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ui-fade-in {
+  animation: uiFadeIn 160ms ease-out both;
+}
+
+.ui-modal-enter {
+  animation: modalEnter 160ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-fade-in,
+  .ui-modal-enter {
+    animation: none;
   }
 }
 
@@ -26,8 +83,9 @@
   background: #94a3b8;
 }
 
-/* Subtle pleasant dot background for light theme */
+/* Subtle engineering dot grid for light workbench canvas */
 .bg-grid-light {
-  background-size: 20px 20px;
-  background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px);
+  background-color: var(--surface-canvas);
+  background-size: 24px 24px;
+  background-image: radial-gradient(circle, rgba(148, 163, 184, 0.25) 1px, transparent 1px);
 }

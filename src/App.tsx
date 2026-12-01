@@ -347,8 +347,8 @@ export const App: React.FC = () => {
   const isSwitchLocked = !isConfigured || status !== 'connected';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100/50 to-indigo-50/30 text-slate-800 flex flex-col font-sans">
-      {/* Sleek Floating Header */}
+    <div className="min-h-screen bg-grid-light text-slate-900 flex flex-col font-sans pb-20 lg:pb-0">
+      {/* Sticky Workbench Header */}
       <Header
         status={status}
         config={config}
@@ -360,48 +360,58 @@ export const App: React.FC = () => {
       />
 
       {/* Main Canvas */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 pb-24 lg:pb-8 space-y-6">
-        {/* Banner Akun Firebase Belum Diisi + Panduan 3 Langkah */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+        {/* Banner Akun Firebase Belum Diisi */}
         {!isConfigured && (
-          <div className="p-4 bg-amber-50/90 border border-amber-200/90 rounded-2xl text-amber-900 text-xs space-y-3 shadow-2xs animate-in fade-in">
+          <section
+            aria-label="Panduan konfigurasi awal"
+            className="p-4 sm:px-5 bg-amber-50/90 border border-amber-200 rounded-2xl text-slate-800 text-xs space-y-3 shadow-card ui-fade-in"
+          >
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                  <Globe className="w-5 h-5" />
+              <div className="flex items-start sm:items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 text-amber-800 flex items-center justify-center shrink-0">
+                  <Globe className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="font-bold text-slate-900 text-xs sm:text-sm">
-                    Firebase Belum Dikonfigurasi — Mulai dalam 3 Langkah
+                  <p className="font-bold text-slate-900 text-sm">
+                    Firebase Belum Dikonfigurasi
                   </p>
-                  <p className="text-slate-600 text-[11px] sm:text-xs">
-                    Hubungkan dashboard ini ke Firebase Realtime Database dan NodeMCU/ESP8266 Anda.
+                  <p className="text-slate-600 text-xs mt-0.5">
+                    Hubungkan dashboard ini ke Firebase Realtime Database agar sakelar dan sensor NodeMCU/ESP8266 sinkron.
                   </p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setIsConfigOpen(true)}
-                className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-amber-500/20 shrink-0 transition-all cursor-pointer"
+                className="h-9 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-control shrink-0 transition-colors cursor-pointer focus-ring"
               >
                 <Settings className="w-3.5 h-3.5" />
-                <span>1. Isi Akun Firebase</span>
+                <span>Isi Akun Firebase</span>
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-amber-200/70 text-[11px]">
-              <div className="flex items-center gap-2 bg-white/70 px-3 py-2 rounded-xl border border-amber-200/60">
-                <span className="w-5 h-5 rounded-full bg-amber-500 text-white font-bold flex items-center justify-center shrink-0 text-[10px]">1</span>
-                <span className="text-slate-700"><strong>Atur Firebase:</strong> Isi URL, Secret & User ID</span>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2.5 border-t border-amber-200/80 text-xs">
+              <div className="flex items-baseline gap-2 bg-white/80 px-3 py-2 rounded-xl border border-amber-200/70">
+                <span className="font-mono font-bold text-amber-700 shrink-0">01</span>
+                <span className="text-slate-700">
+                  <strong className="text-slate-900">Atur Firebase:</strong> Isi URL, Secret & User ID
+                </span>
               </div>
-              <div className="flex items-center gap-2 bg-white/70 px-3 py-2 rounded-xl border border-amber-200/60">
-                <span className="w-5 h-5 rounded-full bg-slate-800 text-white font-bold flex items-center justify-center shrink-0 text-[10px]">2</span>
-                <span className="text-slate-700"><strong>Unduh Modul:</strong> Pilih modul & upload via Arduino IDE</span>
+              <div className="flex items-baseline gap-2 bg-white/80 px-3 py-2 rounded-xl border border-amber-200/70">
+                <span className="font-mono font-bold text-amber-700 shrink-0">02</span>
+                <span className="text-slate-700">
+                  <strong className="text-slate-900">Unduh Modul:</strong> Pilih modul & upload via Arduino IDE
+                </span>
               </div>
-              <div className="flex items-center gap-2 bg-white/70 px-3 py-2 rounded-xl border border-amber-200/60">
-                <span className="w-5 h-5 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-[10px]">3</span>
-                <span className="text-slate-700"><strong>Pantau Realtime:</strong> Kontrol sakelar & baca sensor</span>
+              <div className="flex items-baseline gap-2 bg-white/80 px-3 py-2 rounded-xl border border-amber-200/70">
+                <span className="font-mono font-bold text-amber-700 shrink-0">03</span>
+                <span className="text-slate-700">
+                  <strong className="text-slate-900">Pantau Realtime:</strong> Kontrol sakelar & baca sensor
+                </span>
               </div>
             </div>
-          </div>
+          </section>
         )}
 
         {/* Quick Module Source Code Download Bar */}
@@ -415,20 +425,24 @@ export const App: React.FC = () => {
 
         {/* Error Notification Banner */}
         {status === 'error' && (
-          <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs flex items-center justify-between gap-3 shadow-2xs animate-in fade-in">
-            <div className="flex items-center gap-2.5">
-              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+          <div
+            role="alert"
+            className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-rose-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-card ui-fade-in"
+          >
+            <div className="flex items-start sm:items-center gap-2.5">
+              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5 sm:mt-0" />
               <div>
-                <span className="font-bold mr-1.5">[Koneksi Bermasalah]</span>
+                <span className="font-bold mr-1.5">Koneksi Bermasalah:</span>
                 <span>{errorMessage || 'Tidak dapat terhubung ke Firebase RTDB. Periksa koneksi internet atau izin database.'}</span>
               </div>
             </div>
             <button
+              type="button"
               onClick={() => connectToFirebase(config)}
-              className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold flex items-center gap-1.5 shadow-xs"
+              className="h-8 px-3.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold inline-flex items-center justify-center gap-1.5 shadow-control shrink-0 cursor-pointer focus-ring"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              Coba Lagi
+              <span>Coba Lagi</span>
             </button>
           </div>
         )}
@@ -446,12 +460,12 @@ export const App: React.FC = () => {
 
         {/* Section: Sensors & Gauges */}
         {(activeTab === 'all' || activeTab === 'sensors') && (
-          <div className="space-y-6">
+          <div className="space-y-5">
             <IndicatorPanel
               indicators={indicators}
               labelVersion={labelVersion}
             />
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <GaugePanel
                 gauge1={gauges.gauge1}
                 gauge2={gauges.gauge2}
@@ -476,16 +490,10 @@ export const App: React.FC = () => {
       </main>
 
       {/* Clean Footer */}
-      <footer className="border-t border-slate-200/60 bg-white/60 backdrop-blur-md py-4 px-6 text-xs text-slate-500 mt-8 mb-16 lg:mb-0">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-700">IoT-KIT Dashboard Praktikum</span>
-            <span className="text-slate-300 hidden sm:inline">•</span>
-            <span className="text-slate-500 hidden sm:inline">ESP32 / ESP8266</span>
-          </div>
-          <div className="font-medium text-slate-700">
-            Universitas Muhammadiyah Surakarta
-          </div>
+      <footer className="border-t border-slate-200/80 bg-white/90 py-4 px-4 sm:px-6 text-xs text-slate-500 mt-4">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5 text-center sm:text-left">
+          <span className="font-bold text-slate-800">IoT-KIT Dashboard Praktikum</span>
+          <span className="text-slate-500">ESP32 / ESP8266</span>
         </div>
       </footer>
 
@@ -518,10 +526,12 @@ export const App: React.FC = () => {
       {/* Non-blocking Toast Notification */}
       {toast && (
         <div
-          className={`fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg border text-xs font-medium flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-2 ${
+          role="status"
+          aria-live="polite"
+          className={`fixed bottom-24 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 sm:max-w-sm px-4 py-3 rounded-xl shadow-lg border text-xs font-medium flex items-center gap-2.5 ui-fade-in ${
             toast.type === 'err'
-              ? 'bg-rose-50 border-rose-200 text-rose-800'
-              : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              ? 'bg-rose-50 border-rose-200 text-rose-900'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-900'
           }`}
         >
           {toast.type === 'err' ? (
@@ -531,8 +541,9 @@ export const App: React.FC = () => {
           )}
           <span className="flex-1">{toast.message}</span>
           <button
+            type="button"
             onClick={() => setToast(null)}
-            className="p-0.5 rounded hover:bg-black/5 cursor-pointer"
+            className="p-1 rounded-md hover:bg-black/5 cursor-pointer focus-ring"
             aria-label="Tutup notifikasi"
           >
             <X className="w-3.5 h-3.5" />

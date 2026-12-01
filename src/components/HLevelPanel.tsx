@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Pencil, Check, RotateCcw, Settings2 } from 'lucide-react';
+import { Pencil, Check, X, Settings2 } from 'lucide-react';
 import { loadSavedLabels, saveLabels, DEFAULT_LABELS } from '../lib/labels';
+import { ConfirmResetButton } from './ConfirmResetButton';
 
 interface HLevelPanelProps {
   hlevel1: number;
@@ -16,7 +17,6 @@ export const HLevelPanel: React.FC<HLevelPanelProps> = ({ hlevel1, hlevel2, labe
   const [editingCh, setEditingCh] = useState<number | null>(null);
   const [tempLabel, setTempLabel] = useState<string>('');
   const [isEditingMeta, setIsEditingMeta] = useState<boolean>(false);
-  const [confirmReset, setConfirmReset] = useState<boolean>(false);
 
   useEffect(() => {
     const saved = loadSavedLabels();
@@ -63,14 +63,13 @@ export const HLevelPanel: React.FC<HLevelPanelProps> = ({ hlevel1, hlevel2, labe
     saveLabels(full);
     setEditingCh(null);
     setIsEditingMeta(false);
-    setConfirmReset(false);
   };
 
   const formatTick = (num: number): string => {
     return Number.isInteger(num) ? String(num) : num.toFixed(0);
   };
 
-  const renderBar = (ch: number, val: number, nodeName: string, gradientColor: string) => {
+  const renderBar = (ch: number, val: number, nodeName: string, barColor: string) => {
     const cfgMeta = meta[ch] || DEFAULT_LABELS.hlevelMeta[ch];
     const maxVal = cfgMeta.max > 0 ? cfgMeta.max : 100;
     const unit = cfgMeta.unit || '%';
@@ -80,50 +79,61 @@ export const HLevelPanel: React.FC<HLevelPanelProps> = ({ hlevel1, hlevel2, labe
     const currentName = labels[ch] || `Level Bar ${ch}`;
 
     return (
-      <div className="p-4 bg-slate-50/70 rounded-xl border border-slate-200/80">
-        {/* Top Header with Editable Name */}
-        <div className="flex items-center justify-between gap-2 mb-2.5">
+      <div className="p-4 bg-slate-50/80 rounded-xl border border-slate-200/90">
+        {/* Top Header with Editable Name & Live Readout */}
+        <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-[11px] font-mono font-bold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">
+            <span className="text-[11px] font-mono font-bold text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200 shrink-0">
               HL-0{ch}
             </span>
 
             {isThisEditing ? (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 min-w-0">
                 <input
                   type="text"
                   autoFocus
+                  aria-label={`Ubah nama level bar ${ch}`}
                   value={tempLabel}
-                  onChange={e => setTempLabel(e.target.value)}
-                  onKeyDown={e => {
+                  onChange={(e) => setTempLabel(e.target.value)}
+                  onKeyDown={(e) => {
                     if (e.key === 'Enter') saveEdit(ch);
                     if (e.key === 'Escape') setEditingCh(null);
                   }}
-                  className="text-xs font-bold bg-white border border-blue-400 px-2 py-1 rounded text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full min-w-0 max-w-[160px] text-xs font-semibold bg-white border border-blue-500 px-2 py-1 rounded-md text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/25"
                 />
                 <button
                   type="button"
                   onClick={() => saveEdit(ch)}
-                  className="p-1 rounded bg-blue-600 text-white hover:bg-blue-700"
+                  aria-label="Simpan nama"
+                  className="p-1.5 rounded-md bg-blue-600 text-white hover:bg-blue-700 shrink-0 cursor-pointer"
                 >
                   <Check className="w-3 h-3" />
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingCh(null)}
+                  aria-label="Batal ubah nama"
+                  className="p-1.5 rounded-md bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 group/edit min-w-0">
-                <span className="text-xs font-bold text-slate-800 truncate">
+              <div className="flex items-center gap-1 min-w-0">
+                <span className="text-xs font-bold text-slate-900 truncate" title={currentName}>
                   {currentName}
                 </span>
                 <button
                   type="button"
                   onClick={() => startEdit(ch, currentName)}
-                  className="opacity-40 group-hover/edit:opacity-100 hover:text-blue-600 p-0.5 rounded transition-opacity shrink-0"
+                  aria-label={`Ubah nama ${currentName}`}
                   title="Ubah nama"
+                  className="p-1 rounded-md text-slate-400 hover:text-blue-600 hover:bg-white transition-colors shrink-0 cursor-pointer focus-ring"
                 >
-                  <Pencil className="w-3 h-3 text-slate-400 hover:text-blue-600" />
+                  <Pencil className="w-3 h-3" />
                 </button>
-                <span className="text-[10px] font-mono text-slate-400 bg-white px-1.5 py-0.2 rounded border border-slate-200 shrink-0 hidden sm:inline">
-                  {nodeName}
+                <span className="text-[11px] font-mono text-slate-400 hidden sm:inline shrink-0">
+                  · {nodeName}
                 </span>
               </div>
             )}
@@ -134,24 +144,31 @@ export const HLevelPanel: React.FC<HLevelPanelProps> = ({ hlevel1, hlevel2, labe
               {typeof val === 'number' ? val.toFixed(1) : '0.0'}
             </span>
             {unit !== '%' && (
-              <span className="text-[11px] font-bold text-slate-500">{unit}</span>
+              <span className="text-xs font-semibold text-slate-500">{unit}</span>
             )}
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-white text-indigo-700 border border-slate-200 shadow-2xs">
+            <span className="px-2 py-0.5 rounded-md text-xs font-bold font-mono tabular-nums bg-white text-slate-700 border border-slate-200">
               {percent}%
             </span>
           </div>
         </div>
 
-        {/* Progress Bar Container */}
-        <div className="w-full h-3.5 bg-slate-200/80 rounded-full overflow-hidden p-0.5 border border-slate-200/60 shadow-inner relative">
+        {/* Progress Bar */}
+        <div
+          role="progressbar"
+          aria-label={currentName}
+          aria-valuenow={clamped}
+          aria-valuemin={0}
+          aria-valuemax={maxVal}
+          className="w-full h-3 bg-slate-200/90 rounded-full overflow-hidden p-0.5 border border-slate-200/80"
+        >
           <div
-            className={`h-full rounded-full transition-all duration-300 ${gradientColor}`}
+            className={`h-full rounded-full transition-all duration-300 ${barColor}`}
             style={{ width: `${percent}%` }}
           />
         </div>
 
         {/* Dynamic Scale Ticks */}
-        <div className="flex justify-between text-[10px] font-mono text-slate-400 mt-1.5 px-1">
+        <div className="flex justify-between text-[10px] font-mono tabular-nums text-slate-500 mt-1.5 px-0.5">
           <span>0{unit === '%' ? '%' : ''}</span>
           <span>{formatTick(maxVal * 0.25)}{unit === '%' ? '%' : ''}</span>
           <span>{formatTick(maxVal * 0.5)}{unit === '%' ? '%' : ''}</span>
@@ -163,82 +180,73 @@ export const HLevelPanel: React.FC<HLevelPanelProps> = ({ hlevel1, hlevel2, labe
   };
 
   return (
-    <div className="bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-2xl p-5 shadow-xs flex flex-col">
+    <section aria-labelledby="hlevel-panel-title" className="panel-surface p-4 sm:p-5 flex flex-col">
       {/* Panel Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
         <div>
-          <h2 className="text-base font-bold text-slate-900 tracking-tight">
+          <h2 id="hlevel-panel-title" className="text-base font-bold text-slate-900 tracking-tight">
             Level Bar (1 & 2)
           </h2>
-          <p className="text-xs text-slate-500">
-            Persentase level dari ESP. Klik pensil atau atur skala maksimal.
+          <p className="text-xs text-slate-500 mt-0.5">
+            Indikator kapasitas atau jarak dengan skala yang dapat disesuaikan.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => setIsEditingMeta(!isEditingMeta)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition-colors shadow-2xs cursor-pointer"
+            aria-expanded={isEditingMeta}
+            className={`h-8 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer focus-ring ${
+              isEditingMeta
+                ? 'bg-slate-900 text-white shadow-control'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+            }`}
           >
-            <Settings2 className="w-3.5 h-3.5 text-slate-500" />
+            <Settings2 className="w-3.5 h-3.5" />
             <span>{isEditingMeta ? 'Tutup' : 'Atur Skala'}</span>
           </button>
 
-          {confirmReset ? (
-            <div className="flex items-center gap-1">
-              <button
-                onClick={handleResetNames}
-                className="px-2 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold cursor-pointer"
-              >
-                Reset
-              </button>
-              <button
-                onClick={() => setConfirmReset(false)}
-                className="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-medium cursor-pointer"
-              >
-                Batal
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={() => setConfirmReset(true)}
-              title="Reset Nama & Skala Bawaan"
-              className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-            </button>
-          )}
+          <ConfirmResetButton onConfirm={handleResetNames} title="Reset nama dan skala bawaan" />
         </div>
       </div>
 
       {/* Inline Scale & Unit Editor */}
       {isEditingMeta && (
-        <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs animate-in fade-in">
+        <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs ui-fade-in">
           {[1, 2].map((ch) => {
             const cfgMeta = meta[ch] || DEFAULT_LABELS.hlevelMeta[ch];
+            const unitId = `hlevel-unit-${ch}`;
+            const maxId = `hlevel-max-${ch}`;
             return (
-              <div key={ch} className="p-3 bg-white rounded-lg border border-slate-200 shadow-2xs space-y-2">
-                <span className="font-bold text-slate-800 block">Skala Level Bar {ch}</span>
+              <div key={ch} className="p-3 bg-white rounded-lg border border-slate-200 shadow-card space-y-2.5">
+                <span className="font-bold text-slate-900 block">Skala Level Bar {ch}</span>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] text-slate-500 block mb-0.5">Satuan:</label>
+                    <label htmlFor={unitId} className="text-[11px] font-medium text-slate-600 block mb-1">
+                      Satuan
+                    </label>
                     <input
+                      id={unitId}
                       type="text"
                       value={cfgMeta.unit}
-                      onChange={e => handleMetaUpdate(ch, 'unit', e.target.value)}
+                      onChange={(e) => handleMetaUpdate(ch, 'unit', e.target.value)}
                       placeholder="% / cm / m"
-                      className="w-full bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-md text-slate-800 text-xs"
+                      className="w-full h-8 bg-slate-50 border border-slate-200 px-2.5 rounded-lg text-slate-900 text-xs focus:bg-white focus-ring"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-slate-500 block mb-0.5">Maksimal:</label>
+                    <label htmlFor={maxId} className="text-[11px] font-medium text-slate-600 block mb-1">
+                      Maksimal
+                    </label>
                     <input
+                      id={maxId}
                       type="number"
                       min={1}
                       value={cfgMeta.max}
-                      onChange={e => handleMetaUpdate(ch, 'max', Math.max(1, Number(e.target.value) || 100))}
+                      onChange={(e) => handleMetaUpdate(ch, 'max', Math.max(1, Number(e.target.value) || 100))}
                       placeholder="100"
-                      className="w-full bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-md text-slate-800 text-xs"
+                      className="w-full h-8 bg-slate-50 border border-slate-200 px-2.5 rounded-lg text-slate-900 text-xs focus:bg-white focus-ring"
                     />
                   </div>
                 </div>
@@ -249,20 +257,10 @@ export const HLevelPanel: React.FC<HLevelPanelProps> = ({ hlevel1, hlevel2, labe
       )}
 
       {/* Level Bars Container */}
-      <div className="space-y-3 flex-1 justify-center flex flex-col">
-        {renderBar(
-          1,
-          hlevel1,
-          'hlevel1',
-          'bg-gradient-to-r from-blue-500 to-indigo-600'
-        )}
-        {renderBar(
-          2,
-          hlevel2,
-          'hlevel2',
-          'bg-gradient-to-r from-emerald-500 to-teal-500'
-        )}
+      <div className="space-y-3.5 flex-1 justify-center flex flex-col">
+        {renderBar(1, hlevel1, 'hlevel1', 'bg-blue-600')}
+        {renderBar(2, hlevel2, 'hlevel2', 'bg-emerald-600')}
       </div>
-    </div>
+    </section>
   );
 };
